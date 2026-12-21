@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1116">
+  <title>PITWALL WEATHER | F1ピットウォール風 リアルタイム気象アプリ</title>
+  <meta name="description" content="降水量(mm/h)ベースのRain Class（1〜5）と気温で、今日の天気・服装・傘をF1ピットウォール風に判定する次世代ウェザーアプリ。">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="PITWALL">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PITWALL WEATHER | F1ピットウォール風 リアルタイム気象アプリ">
+  <meta property="og:description" content="降水量ベースのRain Class（1〜5）と気温で、今日の天気・服装・傘をF1ピットウォール風に判定する次世代ウェザーアプリ。">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="PITWALL WEATHER | F1ピットウォール風 リアルタイム気象アプリ">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23121417'/><path d='M5 8h9l9 8-9 8H5l9-8zM18 8h5l6 8-6 8h-5l8-8z' fill='%23e10600'/></svg>">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo" aria-label="PITWALL WEATHER">
+        <svg viewBox="0 0 60 18" aria-hidden="true"><path d="M0 0h14l12 9-12 9H0l12-9zM22 0h9l12 9-12 9h-9l12-9zM40 0h6l12 9-12 9h-6l12-9z"/></svg>
+        <b>PITWALL</b>
+      </div>
+      <div class="place">
+        <h1><button id="place" data-action="settings">—</button></h1>
+        <p id="placeSub"></p>
+        <div id="dots" class="dots" aria-hidden="true"></div>
+      </div>
+      <button class="iconbtn" data-action="settings" aria-label="設定（地域の選択）"></button>
+    </header>
+    <main id="main" aria-live="polite"></main>
+    <nav class="bottom" aria-label="メインメニュー">
+      <button data-view="live">LIVE</button>
+      <button data-view="forecast">FORECAST</button>
+      <button data-view="circuits">CIRCUITS</button>
+    </nav>
+  </div>
+  <dialog id="dialog"></dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
