@@ -3,7 +3,7 @@ import { normalize, rainClass, tyre, className, trackTemp, flags, radio, codeInf
 
 const SHIBUYA = { name: 'SHIBUYA, TOKYO', lat: 35.66, lon: 139.7 };
 // APK の配布先。GitHub Releases に置いたら、このURLを差し替える
-const APK_URL = './PITWALL_v1.0.apk';
+const APK_URL = 'https://github.com/yamakou27321/pitwall-weather/releases/download/v1.0/PITWALL_v1.0.apk';
 const APK_NAME = 'PITWALL_v1.0.apk';
 const isApp = !!window.Capacitor?.isNativePlatform?.();
 
