@@ -257,3 +257,57 @@ footer a { color: var(--muted); text-decoration: underline; text-underline-offse
 .tour p { font-size: 16px; line-height: 1.5; margin: 0 0 6px; color: var(--ink); }
 .tour p.sub { color: var(--muted); font-size: 14px; }
 .tourdots { margin: 18px 0; }
+
+/* ---- tutorial (glass) ---- */
+dialog.tourdlg { width: min(90vw, 380px); padding: 20px 22px 22px; background: rgba(18, 22, 30, .72); border: 1px solid rgba(255, 255, 255, .12);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); overflow: hidden; }
+dialog.tourdlg::backdrop { background: #06080c99; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.tourdlg .dlg-head h2 { font-size: 12px; letter-spacing: .14em; color: var(--muted); }
+.tourdlg .dlg-head button { color: var(--muted); }
+.tourbody { text-align: center; padding: 6px 0 4px; }
+.tourbody .vis { display: block; width: 100%; max-width: 220px; height: auto; margin: 4px auto 14px; }
+.tourbody h3 { font-size: 18px; letter-spacing: .08em; margin: 0 0 10px; }
+.tourbody p { font-size: 15px; line-height: 1.6; margin: 0 0 4px; color: var(--ink); text-wrap: balance; }
+.tourbody p.sub { color: var(--muted); font-size: 14px; }
+.ph { display: inline-block; white-space: nowrap; }
+.tourdots { margin: 16px 0 14px; gap: 8px; }
+.tourdots button { width: 7px; height: 7px; padding: 0; border-radius: 9999px; background: #ffffff40; transition: width .3s cubic-bezier(.22, 1, .36, 1), background .3s; }
+.tourdots button.on { width: 20px; background: #f2f4f8; }
+.tourbtn { display: block; width: 100%; padding: 14px; border-radius: 9999px; font-size: 14px; font-weight: 600; letter-spacing: .08em; color: #f2f4f8;
+  background: color-mix(in srgb, var(--accent) 24%, #ffffff12); border: 1px solid color-mix(in srgb, var(--accent) 45%, #ffffff20);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.tourbody.in-r { animation: slideIn-r .38s cubic-bezier(.22, 1, .36, 1) backwards; }
+.tourbody.in-l { animation: slideIn-l .38s cubic-bezier(.22, 1, .36, 1) backwards; }
+.tourbody.out-l { transform: translateX(-26px); opacity: 0; transition: transform .15s ease-in, opacity .15s ease-in; }
+.tourbody.out-r { transform: translateX(26px); opacity: 0; transition: transform .15s ease-in, opacity .15s ease-in; }
+@keyframes slideIn-r { from { transform: translateX(30px); opacity: 0; } }
+@keyframes slideIn-l { from { transform: translateX(-30px); opacity: 0; } }
+dialog[open].tourdlg { animation: dlgIn .45s cubic-bezier(.22, 1, .36, 1); }
+@keyframes dlgIn { from { transform: translateY(16px) scale(.96); opacity: 0; } }
+.garc { stroke-dashoffset: 100; animation: garc 1.4s cubic-bezier(.22, 1, .36, 1) .2s forwards; }
+@keyframes garc { to { stroke-dashoffset: 40; } }
+.needle { transform-origin: 80px 82px; animation: needle 1.4s cubic-bezier(.34, 1.4, .64, 1) .2s backwards; transform: rotate(18deg); }
+@keyframes needle { from { transform: rotate(-90deg); } }
+.rip { transform-box: fill-box; transform-origin: center; animation: rip 2.4s ease-out infinite; }
+.rip.r2 { animation-delay: 1.2s; }
+@keyframes rip { from { transform: scale(.5); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+.pinbob { animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+.appt { transform-box: fill-box; transform-origin: center; animation: appt 2.6s cubic-bezier(.34, 1.56, .64, 1) infinite; }
+@keyframes appt { 0%, 15% { transform: scale(0); } 40%, 85% { transform: scale(1); } 100% { transform: scale(0); } }
+
+/* ---- motion ---- */
+.rise { animation: rise .6s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+em.num { font-style: normal; font-variant-numeric: tabular-nums; }
+.tyresvg .ring { transform-box: fill-box; transform-origin: center; animation: spin 40s linear infinite; }
+.tyre .tyresvg { animation: breathe 4.5s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes breathe { 50% { transform: scale(1.04); } }
+.card, .metrics > div, .btn, .tourbtn, .iconbtn, .bottom button, .list button { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+.metrics > div:active, .btn:active, .tourbtn:active, .iconbtn:active, .bottom button:active, .list button:active { transform: scale(.96); transition-duration: .1s; }
+.card:active { transform: scale(.985); transition-duration: .1s; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .garc { stroke-dashoffset: 40; }
+}

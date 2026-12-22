@@ -53,3 +53,15 @@ assert.equal(n.now.rain3h, 12);
 assert.equal(n.days[0].cls, 5);
 
 console.log('OK');
+
+{
+  const clearNoon = trackTemp({ temp: 25, radiation: 900, wind: 2, cloud: 0 }) - 25;
+  assert(clearNoon > 15 && clearNoon < 25, 'clear noon +15..25 ' + clearNoon);
+  assert(trackTemp({ temp: 25, radiation: 900, wind: 10, cloud: 0 }) < trackTemp({ temp: 25, radiation: 900, wind: 2, cloud: 0 }), 'wind cools');
+  const night = trackTemp({ temp: 10, radiation: 0, wind: 0, cloud: 0 }) - 10;
+  assert(night <= -1 && night >= -3.1, 'clear calm night -1..-3 ' + night);
+  assert(trackTemp({ temp: 10, radiation: 0, wind: 0, cloud: 100 }) === 10, 'overcast night no cooling');
+  const rain = trackTemp({ temp: 20, radiation: 800, wind: 2, cloud: 90, mmh: 2, hum: 95 });
+  assert(rain <= 20 && rain > 17, 'rain ~ wet bulb ' + rain);
+  console.log('trackTemp OK');
+}

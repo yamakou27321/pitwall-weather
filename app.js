@@ -74,7 +74,7 @@ const icon = (name, size = 24) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;
 
 const badge = (t) => `<i class="cmp" style="--c:${t.color}" title="${t.name}">${t.short}</i>`;
-const tyreSvg = (color, size) => `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#1b1f27" stroke="#ffffff26" stroke-width="1"/><circle cx="24" cy="24" r="15" fill="none" stroke="${color}" stroke-width="4.5"/><circle cx="24" cy="24" r="8" fill="#9aa0ab"/><circle cx="24" cy="24" r="3" fill="#1b1f27"/></svg>`;
+const tyreSvg = (color, size) => `<svg class="tyresvg" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#1b1f27" stroke="#ffffff26" stroke-width="1"/><circle class="ring" cx="24" cy="24" r="15" fill="none" stroke="${color}" stroke-width="4.5" stroke-dasharray="27.4 4"/><circle cx="24" cy="24" r="8" fill="#9aa0ab"/><circle cx="24" cy="24" r="3" fill="#1b1f27"/></svg>`;
 const TYRE_NOTE = { SOFT: 'COLD', MEDIUM: 'MILD', HARD: 'HOT', INTER: 'RAIN', WET: 'HEAVY RAIN' };
 
 function applyTeam() {
@@ -169,7 +169,8 @@ function notifyIfNeeded() {
 }
 
 // ---------- 画面 ----------
-const metric = (label, value, unit, extra = '') => `<div><dt>${label}</dt><dd>${value}<small>${unit}</small></dd><span>${extra}</span></div>`;
+const num = (v, key) => (Number.isFinite(+v) && v !== '' ? `<em class="num" data-count="${v}" data-key="${key}" data-dec="${String(v).split('.')[1]?.length ?? 0}">${v}</em>` : v);
+const metric = (label, value, unit, extra = '') => `<div><dt>${label}</dt><dd>${num(value, label)}<small>${unit}</small></dd><span>${extra}</span></div>`;
 
 function radioCard() {
   const r = radio(state.data);
@@ -223,7 +224,7 @@ const VIEWS = {
       <div class="hero">
         <div class="now">
           <div class="sky">${icon(info.icon, 18)} ${info.label}</div>
-          <div class="temp">${deg(now.temp)}<sup>°</sup></div>
+          <div class="temp">${num(deg(now.temp), 'temp')}<sup>°</sup></div>
           <div class="sky">FEELS ${deg(now.feels)}° · ${now.mmh.toFixed(1)} mm/h${s.snow ? '<b class="alert">SLEET / SNOW RISK</b>' : ''}</div>
         </div>
         <div class="tyre" style="--c:${s.tyre.color}"><small>${TYRE_NOTE[s.tyre.name]}</small>${tyreSvg(s.tyre.color, 64)}<b>${s.tyre.name}</b></div>
@@ -360,29 +361,94 @@ function render() {
   } else {
     main.innerHTML = error + (state.data ? VIEWS[state.view]() : state.error ? '' : '<p class="loading">CONNECTING TO PIT WALL…</p>');
   }
+  motion();
   main.insertAdjacentHTML('beforeend', `<footer>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) · ${tr('非公式アプリ', 'Unofficial app')}${isApp ? '' : ` · <a href="#" data-view="apk">${tr('Android版 (.apk) はコチラ', 'Get the Android app (.apk)')}</a>`}</footer>`);
+}
+
+// ---------- モーション ----------
+const prevNums = new Map();
+let staggerKey = '';
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function motion() {
+  if (calm()) return;
+  const key = `${state.view}|${state.place?.name}|${!!state.data}`;
+  if (key !== staggerKey && state.data) {
+    staggerKey = key;
+    [...main.querySelectorAll('.card, .metrics > div')].forEach((el, i) => { el.style.setProperty('--i', Math.min(i, 14)); el.classList.add('rise'); });
+  }
+  main.querySelectorAll('[data-count]').forEach((el) => {
+    const to = +el.dataset.count, k = el.dataset.key, dec = +el.dataset.dec;
+    const from = prevNums.get(k) ?? 0;
+    prevNums.set(k, to);
+    if (from === to) return;
+    el.textContent = from.toFixed(dec);
+    const t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / 700);
+      el.textContent = (from + (to - from) * (1 - (1 - p) ** 3)).toFixed(dec);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
 }
 
 // ---------- 設定 ----------
 let results = [];
 
+const VIS = {
+  gauge: `<svg viewBox="0 0 160 96" class="vis" aria-hidden="true">
+    <path d="M24 82A56 56 0 0 1 136 82" fill="none" stroke="#ffffff1f" stroke-width="7" stroke-linecap="round"/>
+    <path d="M24 82A56 56 0 0 1 136 82" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" class="garc"/>
+    ${[0, 1, 2, 3, 4, 5].map((n) => { const t = Math.PI * (1 - n / 5), x = 80 + 66 * Math.cos(t), y = 82 - 66 * Math.sin(t); return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="9" fill="#8a94a6" font-weight="600">${n}</text>`; }).join('')}
+    <g class="needle"><path d="M80 82L80 36" stroke="#f2f4f8" stroke-width="2.5" stroke-linecap="round"/><circle cx="80" cy="82" r="5" fill="#f2f4f8"/></g></svg>`,
+  pin: `<svg viewBox="0 0 160 96" class="vis" aria-hidden="true">
+    <ellipse cx="80" cy="82" rx="10" ry="3.5" fill="none" stroke="var(--accent)" stroke-width="1.5" class="rip r1"/>
+    <ellipse cx="80" cy="82" rx="10" ry="3.5" fill="none" stroke="var(--accent)" stroke-width="1.5" class="rip r2"/>
+    <path d="M118 70c10-10 20-6 24 2M20 62c14 6 26-8 40 0" fill="none" stroke="#ffffff33" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>
+    <g class="pinbob"><path d="M80 12c-13 0-22 9-22 21 0 16 22 37 22 37s22-21 22-37c0-12-9-21-22-21z" fill="#ffffff14" stroke="#f2f4f8" stroke-width="2"/><circle cx="80" cy="33" r="7.5" fill="var(--accent)"/></g></svg>`,
+  phone: `<svg viewBox="0 0 160 96" class="vis" aria-hidden="true">
+    <rect x="56" y="6" width="48" height="86" rx="11" fill="#ffffff0f" stroke="#f2f4f8" stroke-width="2"/>
+    <rect x="72" y="11" width="16" height="3.5" rx="1.7" fill="#ffffff55"/>
+    ${[[64, 24], [82, 24], [64, 42], [82, 42], [64, 60]].map(([x, y]) => `<rect x="${x}" y="${y}" width="14" height="14" rx="4" fill="#ffffff22"/>`).join('')}
+    <rect x="82" y="60" width="14" height="14" rx="4" fill="var(--accent)" class="appt"/></svg>`,
+};
+const ph = (s) => (s.includes('|') ? s.split('|').map((x) => `<span class="ph">${x}</span>`).join('') : s);
 const tourSteps = () => [
-  ['RAIN CLASS 0–5', tr('降水量(mm/h)基準の雨強度判定', 'Rain intensity by precipitation (mm/h)'), tr('リアルタイムの降水・路面リスクを即時表示', 'Live rain and road-risk readout')],
-  ['MY LOCATIONS', tr('都市・サーキットを検索、ブックマーク', 'Search cities and circuits, bookmark'), tr('端末のブラウザ内に自動保存', 'Saved automatically in this browser')],
-  ['INSTALL AS APP', tr('ブラウザメニュー「ホーム画面に追加」でフルスクリーン化', 'Browser menu › Add to Home Screen = full-screen app'), tr('Android: 下部リンクからAPKも入手可', 'Android: APK via the footer link')],
+  ['gauge', 'RAIN CLASS 0–5', tr('降水量(mm/h)基準|の雨強度判定', 'Rain intensity by precipitation (mm/h)'), tr('リアルタイムの降水・|路面リスクを即時表示', 'Live rain and road-risk readout')],
+  ['pin', 'MY LOCATIONS', tr('都市・サーキットを|検索、ブックマーク', 'Search cities and circuits, bookmark'), tr('端末のブラウザ内に|自動保存', 'Saved automatically in this browser')],
+  ['phone', 'INSTALL AS APP', tr('「ホーム画面に追加」で|フルスクリーン化', 'Browser menu › Add to Home Screen = full-screen app'), tr('Android: |下部リンクからAPKも入手可', 'Android: APK via the footer link')],
 ];
-function tour(i = 0) {
-  const TOUR = tourSteps(), [h, a, b] = TOUR[i], last = i === TOUR.length - 1;
+let tourAt = 0;
+function tour(i = 0, dir = 0) {
+  const S = tourSteps(), [v, h, a, b] = S[i], last = i === S.length - 1;
   store.set('tutorial_seen', true);
+  tourAt = i;
+  dialog.className = 'tourdlg';
   dialog.innerHTML = `
-    <div class="dlg-head"><h2>STEP ${i + 1}/${TOUR.length}</h2><button data-action="close" aria-label="${tr('閉じる', 'Close')}">✕</button></div>
-    <div class="tour"><h3>${h}</h3><p>${a}</p><p class="sub">${b}</p></div>
-    <div class="dots tourdots">${TOUR.map((_, n) => `<i class="${n === i ? 'on' : ''}"></i>`).join('')}</div>
-    <button class="btn" data-action="${last ? 'close' : 'tour'}" data-step="${i + 1}">${last ? tr('開始', 'START') : tr('次へ', 'NEXT')}</button>`;
+    <div class="dlg-head"><h2>STEP ${i + 1}/${S.length}</h2><button data-action="close" aria-label="${tr('閉じる', 'Close')}">✕</button></div>
+    <div class="tourbody ${dir > 0 ? 'in-r' : dir < 0 ? 'in-l' : ''}">${VIS[v]}<h3>${h}</h3><p>${ph(a)}</p><p class="sub">${ph(b)}</p></div>
+    <div class="dots tourdots">${S.map((_, n) => `<button data-action="tour" data-step="${n}" aria-label="STEP ${n + 1}" class="${n === i ? 'on' : ''}"></button>`).join('')}</div>
+    <button class="tourbtn" data-action="${last ? 'close' : 'tour'}" data-step="${i + 1}">${last ? tr('開始', 'START') : tr('次へ', 'NEXT')}</button>`;
   if (!dialog.open) dialog.showModal();
 }
+function tourGo(i) {
+  const body = dialog.querySelector('.tourbody');
+  if (!body || body.classList.contains('out') || i === tourAt || i < 0 || i >= tourSteps().length) return;
+  const dir = i > tourAt ? 1 : -1;
+  body.classList.add('out', dir > 0 ? 'out-l' : 'out-r');
+  setTimeout(() => tour(i, dir), 150);
+}
+let tdx;
+dialog.addEventListener('touchstart', (e) => { tdx = dialog.classList.contains('tourdlg') && e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+dialog.addEventListener('touchend', (e) => {
+  if (!tdx) return;
+  const dx = e.changedTouches[0].clientX - tdx.clientX, dy = e.changedTouches[0].clientY - tdx.clientY;
+  tdx = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) tourGo(tourAt + (dx < 0 ? 1 : -1));
+});
 
 function settings() {
+  dialog.className = '';
   const supported = 'Notification' in window;
   dialog.innerHTML = `
     <div class="dlg-head"><h2>SETTINGS</h2><button data-action="close" aria-label="${tr('閉じる', 'Close')}">✕</button></div>
@@ -431,7 +497,7 @@ document.addEventListener('click', (e) => {
   if (d.view) { state.view = d.view; render(); scrollTo(0, 0); }
   else if (d.action === 'settings') settings();
   else if (d.action === 'help') tour();
-  else if (d.action === 'tour') tour(+d.step);
+  else if (d.action === 'tour') tourGo(+d.step);
   else if ('team' in d) {
     state.team = d.team;
     store.set('team', d.team);

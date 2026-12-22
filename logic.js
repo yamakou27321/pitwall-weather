@@ -12,12 +12,25 @@ export const rainClass = (mmh) =>
 
 export const className = (c) => (c ? `CLASS ${c}` : 'DRY');
 
-// shortcut: 日射・風・雨だけの簡易推定（舗装材や日陰は考慮しない）。実測と比べてずれるなら係数を調整
-export function trackTemp({ temp, radiation = 0, wind = 0, cloud = 0, mmh = 0 }) {
-  const wet = mmh >= 0.1;
-  const sun = (radiation * 0.028) / (1 + 0.1 * wind) * (wet ? 0.3 : 1);
-  const nightCooling = radiation < 20 && !wet ? 2 * (1 - cloud / 100) : 0;
-  return temp + sun - nightCooling;
+// 路面温度の物理推定（アスファルト、日向、舗装の熱容量による遅れは無視）
+// 昼: 吸収した日射 / 熱伝達（風で増える）→ 晴天・弱風で気温+約20°C、強風で+10°C前後
+// 夜: 放射冷却（快晴・無風で-3°C、風があると-1°C台）。昼夜は日射量でなめらかに切替
+// 雨: 路面は濡れて湿球温度付近に収束（日射の影響は小さい）
+const HEAT_ABSORB = 0.85, H_BASE = 30, H_WIND = 4;
+export function wetBulb(t, rh) { // Stull (2011)
+  return t * Math.atan(0.151977 * Math.sqrt(rh + 8.313659)) + Math.atan(t + rh) - Math.atan(rh - 1.676331)
+    + 0.00391838 * rh ** 1.5 * Math.atan(0.023101 * rh) - 4.686035;
+}
+export function trackTemp({ temp, radiation = 0, wind = 0, cloud = 0, mmh = 0, hum }) {
+  const h = H_BASE + H_WIND * wind;
+  const heat = Math.min(25, (HEAT_ABSORB * Math.max(0, radiation)) / h);
+  if (mmh >= 0.1) {
+    const base = hum == null ? temp - 0.7 : Math.min(temp, wetBulb(temp, hum));
+    return Math.min(temp, base + heat * 0.1);
+  }
+  const night = Math.max(0, 1 - Math.max(0, radiation) / 100);
+  const cool = (1 - cloud / 100) * (1 + 2 / (1 + 0.4 * wind));
+  return temp + heat - night * cool;
 }
 
 export const TYRES = {
@@ -124,7 +137,7 @@ export function normalize(api) {
     };
     row.cls = rainClass(row.mm);
     row.track = trackTemp({
-      temp: row.temp, radiation: h.shortwave_radiation[i], wind: row.wind, cloud: h.cloud_cover[i], mmh: row.mm,
+      temp: row.temp, radiation: h.shortwave_radiation[i], wind: row.wind, cloud: h.cloud_cover[i], mmh: row.mm, hum: row.hum,
     });
     return row;
   });
@@ -136,7 +149,7 @@ export function normalize(api) {
     mmh, cls: rainClass(mmh), code: c.weather_code, pressure: c.pressure_msl, wind: c.wind_speed_10m,
     dir: c.wind_direction_10m, gust: c.wind_gusts_10m, isDay: !!c.is_day,
     track: trackTemp({
-      temp: c.temperature_2m, radiation: c.shortwave_radiation, wind: c.wind_speed_10m, cloud: c.cloud_cover, mmh,
+      temp: c.temperature_2m, radiation: c.shortwave_radiation, wind: c.wind_speed_10m, cloud: c.cloud_cover, mmh, hum: c.relative_humidity_2m,
     }),
     prob: Math.max(...hours.slice(0, 4).map((r) => r.prob)),
     uv: hours[0].uv, vis: hours[0].vis, dew: c.dew_point_2m, cloud: c.cloud_cover,
