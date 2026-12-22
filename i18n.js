@@ -11,7 +11,7 @@ const rows = {
   'NEXT': ['ДАЛЕЕ', '다음', 'WEITER', 'AVANTI'],
   'START': ['СТАРТ', '시작', 'START', 'VIA'],
   'Help': ['Справка', '도움말', 'Hilfe', 'Aiuto'],
-  '12H dry': ['12ч сухо', '12시간 맑음', '12 Std. trocken', '12h asciutto'],
+  'No rain for 12 hours': ['Без дождя 12 часов', '12시간 동안 비 없음', '12 Stunden kein Regen', 'Niente pioggia per 12 ore'],
   'Within 1h': ['В течение часа', '1시간 이내', 'Innerhalb 1 Std.', 'Entro 1h'],
   'GPS failed': ['Ошибка GPS', 'GPS 실패', 'GPS fehlgeschlagen', 'GPS non riuscito'],
   'Radio alerts': ['Радио-уведомления', '라디오 알림', 'Radio-Hinweise', 'Avvisi radio'],

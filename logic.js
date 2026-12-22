@@ -109,7 +109,7 @@ export function radio({ now, hours, q15 }) {
   if (tempDrop(now, upcoming) >= 6) {
     return msg('TEMP DROPPING', tr('気温急降下 / 上着携行', 'Temp dropping / Bring a jacket'), true, `drop${now.time.slice(0, 10)}`);
   }
-  return msg('TRACK IS CLEAR', tr('12H ドライ', '12H dry'), false, 'clear');
+  return msg('TRACK IS CLEAR', tr('今後12時間、雨なし', 'No rain for 12 hours'), false, 'clear');
 }
 
 // Open-Meteo の応答を画面用の形にそろえる
