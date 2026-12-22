@@ -2,6 +2,15 @@
 export const LANGS = [['ja', '日本語'], ['en', 'English'], ['ru', 'Русский'], ['ko', '한국어'], ['de', 'Deutsch'], ['it', 'Italiano']];
 const cols = ['ru', 'ko', 'de', 'it'];
 const rows = {
+  'Rain intensity by precipitation (mm/h)': ['Интенсивность дождя по осадкам (мм/ч)', '강수량(mm/h) 기준 강우 강도', 'Regenintensität nach Niederschlag (mm/h)', 'Intensità pioggia per precipitazioni (mm/h)'],
+  'Live rain and road-risk readout': ['Осадки и риск на трассе в реальном времени', '실시간 강수·노면 위험 표시', 'Live-Anzeige von Regen und Streckenrisiko', 'Pioggia e rischio pista in tempo reale'],
+  'Search cities and circuits, bookmark': ['Поиск городов и трасс, закладки', '도시·서킷 검색, 즐겨찾기', 'Städte und Strecken suchen, merken', 'Cerca città e circuiti, salva'],
+  'Saved automatically in this browser': ['Автосохранение в этом браузере', '이 브라우저에 자동 저장', 'Automatisch in diesem Browser gespeichert', 'Salvataggio automatico nel browser'],
+  'Browser menu › Add to Home Screen = full-screen app': ['Меню браузера › «На главный экран» = полноэкранное приложение', '브라우저 메뉴 › 홈 화면에 추가 = 전체 화면 앱', 'Browsermenü › Zum Startbildschirm = Vollbild-App', 'Menu browser › Aggiungi a Home = app a schermo intero'],
+  'Android: APK via the footer link': ['Android: APK по ссылке внизу', 'Android: 하단 링크에서 APK 제공', 'Android: APK über den Link unten', 'Android: APK dal link in basso'],
+  'NEXT': ['ДАЛЕЕ', '다음', 'WEITER', 'AVANTI'],
+  'START': ['СТАРТ', '시작', 'START', 'VIA'],
+  'Help': ['Справка', '도움말', 'Hilfe', 'Aiuto'],
   '12H dry': ['12ч сухо', '12시간 맑음', '12 Std. trocken', '12h asciutto'],
   'Within 1h': ['В течение часа', '1시간 이내', 'Innerhalb 1 Std.', 'Entro 1h'],
   'GPS failed': ['Ошибка GPS', 'GPS 실패', 'GPS fehlgeschlagen', 'GPS non riuscito'],

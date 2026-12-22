@@ -30,16 +30,19 @@ const TEAMS = {
 
 const store = {
   get(k, fallback) { try { return JSON.parse(localStorage.getItem('pw.' + k)) ?? fallback; } catch { return fallback; } },
-  set(k, v) { localStorage.setItem('pw.' + k, JSON.stringify(v)); },
+  // 容量超過・プライベートモードで投げるため握りつぶす（メモリ上の状態は維持）
+  set(k, v) { try { localStorage.setItem('pw.' + k, JSON.stringify(v)); } catch { /* shortcut: 保存失敗は無視、再起動で初期値に戻る */ } },
 };
 
+const isPlace = (p) => p && typeof p === 'object' && Number.isFinite(p.lat) && Number.isFinite(p.lon) && typeof p.name === 'string';
+const savedList = store.get('saved', [SHIBUYA]);
 const state = {
   view: 'live',
   useGps: store.get('useGps', false),
-  selected: store.get('selected', SHIBUYA),
-  saved: store.get('saved', [SHIBUYA]),
+  selected: isPlace(store.get('selected', null)) ? store.get('selected', null) : SHIBUYA,
+  saved: Array.isArray(savedList) && savedList.filter(isPlace).length ? savedList.filter(isPlace) : [SHIBUYA],
   notify: store.get('notify', false),
-  lang: store.get('lang', LANGS.find(([k]) => navigator.language?.startsWith(k))?.[0] ?? 'en'),
+  lang: LANGS.some(([k]) => k === store.get('lang', '')) ? store.get('lang', '') : (LANGS.find(([k]) => navigator.language?.startsWith(k))?.[0] ?? 'en'),
   team: store.get('team', ''),
   data: null, place: null, error: '', seq: 0, lastKey: '',
 };
@@ -343,7 +346,8 @@ async function initMap() {
 function render() {
   document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-current', b.dataset.view === state.view));
   document.documentElement.lang = state.lang;
-  $('.iconbtn').setAttribute('aria-label', tr('設定（地域の選択）', 'Settings'));
+  $('.iconbtn[data-action=settings]').setAttribute('aria-label', tr('設定（地域の選択）', 'Settings'));
+  $('.iconbtn.help').setAttribute('aria-label', tr('使い方', 'Help'));
   $('#place').textContent = state.place?.name ?? '—';
   $('#placeSub').textContent = state.place?.sub ?? '';
   const at = state.useGps ? -1 : state.saved.findIndex((p) => samePlace(p, state.selected));
@@ -361,6 +365,22 @@ function render() {
 
 // ---------- 設定 ----------
 let results = [];
+
+const tourSteps = () => [
+  ['RAIN CLASS 0–5', tr('降水量(mm/h)基準の雨強度判定', 'Rain intensity by precipitation (mm/h)'), tr('リアルタイムの降水・路面リスクを即時表示', 'Live rain and road-risk readout')],
+  ['MY LOCATIONS', tr('都市・サーキットを検索、ブックマーク', 'Search cities and circuits, bookmark'), tr('端末のブラウザ内に自動保存', 'Saved automatically in this browser')],
+  ['INSTALL AS APP', tr('ブラウザメニュー「ホーム画面に追加」でフルスクリーン化', 'Browser menu › Add to Home Screen = full-screen app'), tr('Android: 下部リンクからAPKも入手可', 'Android: APK via the footer link')],
+];
+function tour(i = 0) {
+  const TOUR = tourSteps(), [h, a, b] = TOUR[i], last = i === TOUR.length - 1;
+  store.set('tutorial_seen', true);
+  dialog.innerHTML = `
+    <div class="dlg-head"><h2>STEP ${i + 1}/${TOUR.length}</h2><button data-action="close" aria-label="${tr('閉じる', 'Close')}">✕</button></div>
+    <div class="tour"><h3>${h}</h3><p>${a}</p><p class="sub">${b}</p></div>
+    <div class="dots tourdots">${TOUR.map((_, n) => `<i class="${n === i ? 'on' : ''}"></i>`).join('')}</div>
+    <button class="btn" data-action="${last ? 'close' : 'tour'}" data-step="${i + 1}">${last ? tr('開始', 'START') : tr('次へ', 'NEXT')}</button>`;
+  if (!dialog.open) dialog.showModal();
+}
 
 function settings() {
   const supported = 'Notification' in window;
@@ -410,6 +430,8 @@ document.addEventListener('click', (e) => {
   const d = el.dataset;
   if (d.view) { state.view = d.view; render(); scrollTo(0, 0); }
   else if (d.action === 'settings') settings();
+  else if (d.action === 'help') tour();
+  else if (d.action === 'tour') tour(+d.step);
   else if ('team' in d) {
     state.team = d.team;
     store.set('team', d.team);
@@ -474,12 +496,13 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') go(1);
 });
 
-$('.iconbtn').innerHTML = icon('gear', 26);
+$('.iconbtn[data-action=settings]').innerHTML = icon('gear', 26);
 ['live', 'calendar', 'track'].forEach((name, i) => $('.bottom').children[i].insertAdjacentHTML('afterbegin', icon(name)));
 
 setInterval(load, 10 * 60 * 1000);
 applyTeam();
 render();
 load();
+if (!store.get('tutorial_seen', false)) tour();
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !isApp) navigator.serviceWorker.register('sw.js').catch(() => {});

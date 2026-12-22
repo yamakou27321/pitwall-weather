@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0e1116">
   <title>PITWALL WEATHER | F1風 天気アプリ｜ピットウォール風 Rain Class 気象</title>
   <meta name="description" content="降水量(mm/h)ベースの Rain Class（0〜5）と気温で、今日の天気・服装・傘をF1ピットウォール風に判定。モータースポーツ好きのための無料ウェザーアプリ（非公式）。">
-  <meta name="keywords" content="PITWALL WEATHER,F1 天気アプリ,Rain Class 天気,ピットウォール 天気,モータースポーツ 気象レーダー">
+  <meta name="keywords" content="PITWALL WEATHER,F1 天気アプリ,Rain Class 天気,ピットウォール 天気,モータースポーツ 気象レーダー,F1 pit wall weather app,F1 rain class radar,motorsport weather telemetry">
   <meta name="google-site-verification" content="SebUhab7F0HXRFizi0eYktniYQnhDW7PYhErcvSASkY" />
   <link rel="canonical" href="https://pitwall-weather.pages.dev/">
   <link rel="manifest" href="manifest.webmanifest">
@@ -23,11 +23,12 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="PITWALL WEATHER | F1風 天気アプリ｜ピットウォール風 Rain Class 気象">
   <meta name="twitter:description" content="降水量(mm/h)ベースの Rain Class（0〜5）と気温で、今日の天気・服装・傘をF1ピットウォール風に判定。モータースポーツ好きのための無料ウェザーアプリ（非公式）。">
   <meta name="twitter:image" content="https://pitwall-weather.pages.dev/ogp.png">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PITWALL WEATHER", "alternateName": "PITWALL", "description": "降水量(mm/h)ベースの Rain Class（0〜5）と気温で、今日の天気・服装・傘をF1ピットウォール風に判定。モータースポーツ好きのための無料ウェザーアプリ（非公式）。", "applicationCategory": "WeatherApplication", "operatingSystem": "Web, Android", "url": "https://pitwall-weather.pages.dev/", "image": "https://pitwall-weather.pages.dev/ogp.png", "inLanguage": ["ja", "en"], "downloadUrl": "https://github.com/yamakou27321/pitwall-weather/releases/download/v1.0/PITWALL_v1.0.apk", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PITWALL WEATHER", "alternateName": "PITWALL", "description": [{"@language": "ja", "@value": "降水量(mm/h)ベースの Rain Class（0〜5）と気温で、今日の天気・服装・傘をF1ピットウォール風に判定。モータースポーツ好きのための無料ウェザーアプリ（非公式）。"}, {"@language": "en", "@value": "Free, unofficial F1 pit-wall style weather app. Rain Class 0–5 from precipitation (mm/h), air and track temperature telemetry, tyre-style call-outs, world circuits map. Installable PWA and Android APK."}], "applicationCategory": "WeatherApplication", "operatingSystem": "Web, Android", "url": "https://pitwall-weather.pages.dev/", "image": "https://pitwall-weather.pages.dev/ogp.png", "inLanguage": ["ja", "en"], "downloadUrl": "https://github.com/yamakou27321/pitwall-weather/releases/download/v1.0/PITWALL_v1.0.apk", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "keywords": "F1 pit wall weather app, F1 rain class radar, motorsport weather telemetry, F1 天気アプリ"}</script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23121417'/><path d='M5 8h9l9 8-9 8H5l9-8zM18 8h5l6 8-6 8h-5l8-8z' fill='%23e10600'/></svg>">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;600&display=swap">
   <link rel="stylesheet" href="style.css">
@@ -44,7 +45,7 @@
         <p id="placeSub"></p>
         <div id="dots" class="dots" aria-hidden="true"></div>
       </div>
-      <button class="iconbtn" data-action="settings" aria-label="設定（地域の選択）"></button>
+      <div class="tools"><button class="iconbtn help" data-action="help" aria-label="使い方">?</button><button class="iconbtn" data-action="settings" aria-label="設定（地域の選択）"></button></div>
     </header>
     <main id="main" aria-live="polite"></main>
     <nav class="bottom" aria-label="メインメニュー">
